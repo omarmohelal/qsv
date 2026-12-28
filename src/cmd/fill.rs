@@ -322,10 +322,22 @@ impl Filler {
                     .or_insert_with(|| GroupValues::new(self.default_value.clone())),
             };
 
+            let known_columns = group.map.len();
             match memorize_kind {
                 MemorizeKind::None => {},
                 MemorizeKind::First => group.memorize_first(&self.select, &record),
                 MemorizeKind::Latest => group.memorize(&self.select, &record),
+            }
+
+            // When a column gets its first value, give it to the rows that are still waiting
+            // for it, before a later value replaces it.
+            if self.backfill
+                && group.map.len() > known_columns
+                && let Some(rows) = self.buffer.get_mut(&key)
+            {
+                for buffered_row in rows {
+                    *buffered_row = group.fill(&self.select, buffered_row.clone());
+                }
             }
 
             // Fast path: without --backfill we never buffer, so we can write the

@@ -135,6 +135,34 @@ fn fill_backfill() {
 }
 
 #[test]
+fn fill_backfill_uses_first_value_per_column() {
+    // Columns get their first value on different rows: a row that is still buffered must not
+    // take a later value of a column that already has one.
+    let wrk = Workdir::new("fill_backfill_uses_first_value_per_column");
+    wrk.create(
+        "in.csv",
+        vec![
+            svec!["a", "b"],
+            svec!["", ""],
+            svec!["x", ""],
+            svec!["y", "z"],
+        ],
+    );
+
+    let mut cmd = wrk.command("fill");
+    cmd.arg("--backfill").arg("--").arg("1,2").arg("in.csv");
+
+    let got: Vec<Vec<String>> = wrk.read_stdout(&mut cmd);
+    let expected = vec![
+        svec!["a", "b"],
+        svec!["x", "z"],
+        svec!["x", "z"],
+        svec!["y", "z"],
+    ];
+    assert_eq!(got, expected);
+}
+
+#[test]
 fn fill_backfill_first() {
     let wrk = Workdir::new("fill_backfill").flexible(true);
     wrk.create("in.csv", example());
