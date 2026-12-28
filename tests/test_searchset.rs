@@ -857,3 +857,22 @@ fn searchset_piped_stdin_large() {
         crate::workdir::PIPED_STDIN_ROWS / 4
     );
 }
+
+#[test]
+fn searchset_literal_with_exact_stays_anchored() {
+    let wrk = Workdir::new("searchset_literal_with_exact_stays_anchored");
+    wrk.create(
+        "data.csv",
+        vec![svec!["word"], svec!["cat"], svec!["concatenate"]],
+    );
+    wrk.create_from_string("regexset.txt", "cat\n");
+    let mut cmd = wrk.command("searchset");
+    cmd.arg("--literal")
+        .arg("--exact")
+        .arg("regexset.txt")
+        .arg("data.csv");
+
+    let got: Vec<Vec<String>> = wrk.read_stdout_on_success(&mut cmd);
+    let expected = vec![svec!["word"], svec!["cat"]];
+    assert_eq!(got, expected);
+}

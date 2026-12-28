@@ -1018,3 +1018,21 @@ fn search_from_zip_parallel_autoindexed() {
         "search over a .zip input must equal search over the same data uncompressed"
     );
 }
+
+#[test]
+fn search_literal_with_exact_stays_anchored() {
+    let wrk = Workdir::new("search_literal_with_exact_stays_anchored");
+    wrk.create(
+        "data.csv",
+        vec![svec!["word"], svec!["cat"], svec!["concatenate"]],
+    );
+    let mut cmd = wrk.command("search");
+    cmd.arg("--literal")
+        .arg("--exact")
+        .arg("cat")
+        .arg("data.csv");
+
+    let got: Vec<Vec<String>> = wrk.read_stdout_on_success(&mut cmd);
+    let expected = vec![svec!["word"], svec!["cat"]];
+    assert_eq!(got, expected);
+}

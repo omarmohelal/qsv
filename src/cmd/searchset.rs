@@ -193,12 +193,12 @@ fn read_regexset(filename: &str, literal: bool, exact: bool) -> io::Result<Vec<S
             .map_or(true, |s| !s.trim_start().starts_with('#'))
     });
 
-    if literal {
-        lines.map(|line| line.map(|s| regex::escape(&s))).collect()
-    } else if exact {
+    if exact {
         lines
             .map(|line| line.map(|s| format!("^{}$", regex::escape(&s))))
             .collect()
+    } else if literal {
+        lines.map(|line| line.map(|s| regex::escape(&s))).collect()
     } else {
         lines.collect()
     }

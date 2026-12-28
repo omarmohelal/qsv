@@ -845,3 +845,22 @@ fn replace_indexed_empty() {
     let expected = vec![svec!["identifier", "color"]];
     assert_eq!(got, expected);
 }
+
+#[test]
+fn replace_literal_with_exact_stays_anchored() {
+    let wrk = Workdir::new("replace_literal_with_exact_stays_anchored");
+    wrk.create(
+        "data.csv",
+        vec![svec!["word"], svec!["cat"], svec!["concatenate"]],
+    );
+    let mut cmd = wrk.command("replace");
+    cmd.arg("--literal")
+        .arg("--exact")
+        .arg("cat")
+        .arg("dog")
+        .arg("data.csv");
+
+    let got: Vec<Vec<String>> = wrk.read_stdout_on_success(&mut cmd);
+    let expected = vec![svec!["word"], svec!["dog"], svec!["concatenate"]];
+    assert_eq!(got, expected);
+}
